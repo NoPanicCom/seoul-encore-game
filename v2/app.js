@@ -72,6 +72,8 @@ const phrases = {
     encoreError: 'Не удалось сохранить карточку на устройстве',
     encoreRetry: 'Сохранить ещё раз',
     phone: 'Телефон Софии',
+    nightTour: 'Ночной тур по Сеулу',
+    nightTourError: 'Ночной тур не загрузился. Нажми ещё раз.',
     openPhone: 'Открыть телефон',
     language: 'Язык',
     audienceTicket: 'Билет в зал',
@@ -274,6 +276,8 @@ const phrases = {
     encoreError: 'Fotokart bu cihaza kaydedilemedi',
     encoreRetry: 'Kaydı yeniden dene',
     phone: 'Sofia’nın telefonu',
+    nightTour: 'Seul Gece Turu',
+    nightTourError: 'Gece turu yüklenemedi. Yeniden dokun.',
     openPhone: 'Telefonu aç',
     language: 'Dil',
     audienceTicket: 'Seyirci bileti',
@@ -435,6 +439,8 @@ const lookToggle = byId('look-toggle');
 const soundButton = byId('sound');
 const phoneToggle = byId('phone-toggle');
 const phone = byId('phone');
+const nightTourButton = byId('phone-night-tour');
+const nightTourError = byId('phone-tour-error');
 const languageButton = byId('language');
 const jacketButton = byId('jacket');
 const saveButton = byId('save-card');
@@ -527,6 +533,7 @@ let previewPhoto = null;
 let joystickPointer = null;
 let orbitPointer = null;
 let joystickInput = {x: 0, y: 0};
+let requestNightTour;
 
 const words = key => phrases[lang][key];
 const setText = (id, value) => { byId(id).textContent = value; };
@@ -894,6 +901,7 @@ function paintFailure() {
 
 function paintLanguage() {
   document.documentElement.lang = lang;
+  nightTourError.textContent = words('nightTourError');
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = words(node.dataset.text);
   for (const node of document.querySelectorAll('[data-label]')) {
     const label = words(node.dataset.label);
@@ -1011,6 +1019,24 @@ function closePhone() {
   if (stagePerformance()) {
     resumeStageMusic();
     playAudio();
+  }
+}
+
+async function openNightTour() {
+  if (!requestNightTour || nightTourButton.hasAttribute('aria-busy')) return;
+  nightTourError.hidden = true;
+  nightTourButton.setAttribute('aria-busy', 'true');
+  try {
+    await requestNightTour(() => {
+      if (!phone.open) return null;
+      nightTourButton.focus({preventScroll: true});
+      return lang;
+    });
+  } catch (error) {
+    console.warn('Seoul Encore night tour could not load.', error);
+    nightTourError.hidden = !phone.open;
+  } finally {
+    nightTourButton.removeAttribute('aria-busy');
   }
 }
 
@@ -1682,6 +1708,26 @@ function showFailure(kind, error) {
   paintFailure();
 }
 
+async function createInitialWorld(callbacks) {
+  let expired = false;
+  let timer;
+  const ready = createWorld(canvas, callbacks).then(initialWorld => {
+    if (expired) initialWorld.dispose();
+    return initialWorld;
+  });
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      expired = true;
+      reject(new Error('Seoul Encore scene startup timed out.'));
+    }, 45000);
+  });
+  try {
+    return await Promise.race([ready, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function load() {
   failure = null;
   setState('loading');
@@ -1705,7 +1751,7 @@ async function load() {
   }
 
   try {
-    world = await createWorld(canvas, {
+    world = await createInitialWorld({
       onSumiState(phase) {
         if (phase === 'leaving' && game.dataset.sumiDelivery === 'paying') audio.cue('register');
         paintMission();
@@ -1894,6 +1940,7 @@ byId('city-map-open').addEventListener('click',()=>{
   }
 });
 phoneToggle.addEventListener('click', openPhone);
+nightTourButton.addEventListener('click', openNightTour);
 byId('phone-close').addEventListener('click', closePhone);
 phone.addEventListener('cancel', event => {
   event.preventDefault();
@@ -1968,7 +2015,6 @@ byId('repeat-duet').addEventListener('click', () => {
 });
 byId('return-explore').addEventListener('click', backToWalk);
 saveButton.addEventListener('click', saveCard);
-byId('retry-load').addEventListener('click', () => location.reload());
 
 languageButton.addEventListener('click', () => {
   lang = lang === 'ru' ? 'tr' : 'ru';
@@ -1985,7 +2031,14 @@ soundButton.addEventListener('click', () => {
   playAudio();
 });
 
-audio.setEnabled(sound);
-setStageSound(sound);
-paintLanguage();
-void load();
+export async function startGame({openTour, showPhone}) {
+  requestNightTour = openTour;
+  audio.setEnabled(sound);
+  setStageSound(sound);
+  paintLanguage();
+  await load();
+  if (showPhone && state === 'walk') {
+    openPhone();
+    nightTourButton.focus({preventScroll: true});
+  }
+}

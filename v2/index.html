@@ -8,21 +8,22 @@
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="../tour-icon.png">
   <link rel="apple-touch-icon" href="../tour-icon.png">
-  <link rel="stylesheet" href="./style.css?v=f64d8147f883">
+  <link rel="stylesheet" href="./style.css?v=8822c7e72d4f">
   <link rel="stylesheet" href="./city-activities.css?v=142b0370265d">
   <link rel="stylesheet" href="./shop-story.css?v=3d957594939b">
   <link rel="stylesheet" href="./city-weather-ui.css?v=88a5370dbc60">
+  <link rel="stylesheet" href="./night-tour/tour.css?v=a8762a36a1c4">
   <title>Seoul Encore · Sofia</title>
-  <script defer src="./vendor/babylon.js"></script>
-  <script defer src="./vendor/babylonjs.loaders.js"></script>
-  <script type="module" src="./game-22b1f76b2335.js"></script>
+  <script id="game-entry" type="module" src="./entry-aa894ee5bb30.js" data-game-module="./game-689210134413.js"
+    data-tour-module="./night-tour/tour-1a53edfaafc8.js" data-babylon-module="./vendor/babylon.js"
+    data-babylon-loaders="./vendor/babylonjs.loaders.js"></script>
 </head>
 <body>
   <main id="game" data-state="loading" data-area="street" data-replay="false" data-journey="false" data-venue="studio">
     <div class="loading-backdrop"></div>
     <canvas id="scene" aria-label="Трёхмерная сцена Seoul Encore" data-label="sceneLabel"></canvas>
     <div class="screen-shade" aria-hidden="true"></div>
-    <header class="game-header">
+    <header class="game-header" inert>
       <button type="button" id="city-map-open" class="header-control" data-label="cityMap" aria-haspopup="dialog" hidden><span aria-hidden="true">⌖</span></button>
       <button type="button" id="sound" class="header-control" aria-pressed="true" aria-label="Звук включён">
         <span class="sound-glyph" aria-hidden="true">♪</span>
@@ -38,6 +39,8 @@
         <button type="button" id="phone-close" class="close-button" data-label="close" aria-label="Закрыть" autofocus><span aria-hidden="true">×</span></button>
       </header>
       <div class="phone-actions">
+        <button id="phone-night-tour" type="button" class="secondary phone-item" aria-haspopup="dialog" aria-controls="night-tour"><span class="phone-symbol" aria-hidden="true">☾</span><span data-text="nightTour">Ночной тур по Сеулу</span></button>
+        <p id="phone-tour-error" class="phone-instruction" role="alert" hidden></p>
         <a id="phone-album" class="secondary phone-item" href="../?v=kulisa&amp;from=studio3d#chapter-album/sofia"><span class="phone-symbol" aria-hidden="true">▤</span><span data-text="album">Открыть альбом</span></a>
         <a id="phone-ticket" class="secondary phone-item" href="../?v=kulisa&amp;from=studio3d#lightshow/lisa"><span class="phone-symbol" aria-hidden="true">♬</span><span data-text="audienceTicket">Билет в зал</span></a>
         <button id="look-toggle" type="button" class="secondary phone-item" aria-controls="wardrobe" aria-expanded="false"><span class="phone-symbol" aria-hidden="true">✦</span><span data-text="look">Образ</span></button>
@@ -49,6 +52,8 @@
       <p class="phone-instruction touch-hint" data-text="cameraTouch">Свайп по сцене — камера</p>
       <p class="phone-instruction keyboard-hint" data-text="cameraKeyboard">Потяни сцену или нажми Q / E</p>
     </dialog>
+
+    <dialog id="night-tour" aria-labelledby="night-tour-title"></dialog>
 
     <section id="mission" class="mission" aria-label="Маршрут" data-label="routeLabel" aria-live="polite" hidden>
       <div class="route" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -218,5 +223,36 @@
       </section>
     </noscript>
   </main>
+  <script>
+    (() => {
+      const entry = document.getElementById('game-entry');
+      function showEntryFailure() {
+        if (entry.dataset.entryState) return;
+        entry.dataset.entryState = 'failed';
+        let turkish = false;
+        try { turkish = localStorage.getItem('encore1.lang') === 'tr'; } catch {}
+        document.documentElement.lang = turkish ? 'tr' : 'ru';
+        document.getElementById('game').dataset.state = 'error';
+        document.getElementById('startup').hidden = true;
+        document.getElementById('failure-title').textContent = turkish ? 'Oyun yüklenemedi' : 'Игра не загрузилась';
+        document.getElementById('failure-detail').textContent = turkish
+          ? 'Bağlantını kontrol et ve yeniden dene.'
+          : 'Проверь подключение и попробуй снова.';
+        document.getElementById('error-back').textContent = turkish ? 'Ana oyuna dön' : 'Вернуться в основную игру';
+        const retry = document.getElementById('retry-load');
+        retry.textContent = turkish ? 'Yeniden yükle' : 'Загрузить снова';
+        retry.addEventListener('click', () => location.reload());
+        document.getElementById('failure').hidden = false;
+        retry.focus({preventScroll: true});
+      }
+      const deadline = setTimeout(showEntryFailure, 20000);
+      function checkEntry() {
+        clearTimeout(deadline);
+        showEntryFailure();
+      }
+      entry.addEventListener('load', checkEntry, {once: true});
+      entry.addEventListener('error', checkEntry, {once: true});
+    })();
+  </script>
 </body>
 </html>

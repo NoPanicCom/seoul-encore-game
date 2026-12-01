@@ -568,3 +568,82 @@
 
 .el-walks .el-city {grid-column:1/-1;min-height:110px;}
 .el-walks .el-city img {object-position:50% 53%;}
+
+.el-night-ticket {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding-inline-start: 10px;
+  color: var(--el-pearl);
+  border: 1px solid #9777aa;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 9% 0%, #593553, transparent 56%), linear-gradient(110deg, #36243f, #252443 70%, #37294d);
+  text-decoration: none;
+}
+
+.el-night-ticket:hover,
+.el-night-ticket:focus-visible {
+  border-color: #e7b5ee;
+}
+
+.el-night-ticket:focus-visible {
+  outline: 2px solid #ffd1e9;
+  outline-offset: 3px;
+}
+
+.el-night-ticket-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  aspect-ratio: 1;
+  border: 1px solid #a477a4;
+  border-radius: 50%;
+  background: #261b39;
+}
+
+.el-night-ticket-icon::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: -4px 3px 0 #ffe1af;
+}
+
+.el-night-ticket-icon::after {
+  position: absolute;
+  inset: 8px 8px auto auto;
+  width: 4px;
+  height: 4px;
+  content: "";
+  border-radius: 50%;
+  background: #fbbbe2;
+  box-shadow: 0 0 6px #fbbbe2;
+}
+
+.el-night-ticket-copy {
+  display: grid;
+  gap: 3px;
+  padding-block: 8px;
+  line-height: 1.15;
+}
+
+.el-night-ticket-copy small {
+  color: #e4cbe9;
+  font-size: .75rem;
+}
+
+.el-night-ticket-stub {
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+  border-inline-start: 1px dashed #bb93be;
+  color: #ffceeb;
+}
+
+.el-night-ticket-stub .el-arrow {
+  justify-self: center;
+}

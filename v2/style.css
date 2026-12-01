@@ -163,6 +163,17 @@ button:disabled { cursor: default; }
   font: 800 20px/1 system-ui, sans-serif;
 }
 #phone-ticket .phone-symbol { background: linear-gradient(145deg, #e4e0ff, #a69eff); }
+.phone #phone-night-tour {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 12px;
+  background: linear-gradient(105deg, #393152, #272237);
+}
+#phone-night-tour .phone-symbol { background: #d3ebe5; color: #233942; }
 #look-toggle .phone-symbol { background: linear-gradient(145deg, #ffe9bb, #f4b580); }
 #language .phone-symbol { display: none; }
 .phone #exit-game { grid-column: 1 / -1; display: flex; justify-content: center; gap: 8px; min-height: 44px; }
